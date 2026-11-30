@@ -197,7 +197,7 @@ private fun AppListScreenPreview() {
         override val favoriteIds: StateFlow<Set<String>> = MutableStateFlow(emptySet())
 
         override suspend fun getFavoriteApps(): List<AppSummary> = emptyList()
-        override fun toggleFavorite(appId: String) = Unit
+        override suspend fun toggleFavorite(appId: String) = Unit
     }
 
     AppTheme {

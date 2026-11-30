@@ -7,6 +7,7 @@ data class AppDetails(
     val category: String,
     val iconUrl: String,
     val isFavorite: Boolean,
+    val isInWishlist: Boolean = false,
     val developer: String,
     val ageRating: Int,
     val sizeMb: Float,

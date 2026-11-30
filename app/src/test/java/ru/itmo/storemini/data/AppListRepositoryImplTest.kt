@@ -9,7 +9,7 @@ import ru.itmo.storemini.catalogItemDto
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppListRepositoryImplTest {
     private val api = FakeStoreApi()
-    private val favoritesDataSource = FavoritesLocalDataSource()
+    private val favoritesDataSource = favoritesLocalDataSource()
 
     @Test
     fun `getApps returns catalog mapped to domain and applies favorite ids test`() = runTest {

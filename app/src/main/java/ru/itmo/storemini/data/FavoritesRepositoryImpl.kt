@@ -21,7 +21,7 @@ class FavoritesRepositoryImpl @Inject constructor(
             .map { it.toDomain(isFavorite = true) }
     }
 
-    override fun toggleFavorite(appId: String) {
+    override suspend fun toggleFavorite(appId: String) {
         dataSource.toggleFavorite(appId)
     }
 }

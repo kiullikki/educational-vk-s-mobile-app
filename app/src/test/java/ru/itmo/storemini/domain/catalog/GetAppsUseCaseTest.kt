@@ -68,6 +68,6 @@ class GetAppsUseCaseTest {
             return apps
         }
 
-        override fun toggleFavorite(appId: String) = Unit
+        override suspend fun toggleFavorite(appId: String) = Unit
     }
 }

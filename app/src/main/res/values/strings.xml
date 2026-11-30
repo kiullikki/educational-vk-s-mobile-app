@@ -26,8 +26,12 @@
     <string name="share_app_text">Смотри, что нашла: %1$s — %2$s</string>
     <string name="share_failed">Не удалось поделиться</string>
     <string name="load_error">Не удалось загрузить список</string>
+    <string name="load_app_error">Не удалось загрузить приложение</string>
+    <string name="action_error">Не удалось выполнить действие</string>
     <string name="retry">Повторить</string>
     <string name="add_to_favorites">Добавить в избранное</string>
     <string name="remove_from_favorites">Убрать из избранного</string>
+    <string name="add_to_wishlist">Добавить в список желаемого</string>
+    <string name="remove_from_wishlist">Убрать из списка желаемого</string>
     <string name="rating_value">★ %1$.1f</string>
 </resources>

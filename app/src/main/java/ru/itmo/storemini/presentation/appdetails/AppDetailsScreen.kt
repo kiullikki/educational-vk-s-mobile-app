@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BottomSheetScaffold
@@ -49,19 +48,20 @@ fun AppDetailsScreen(
     events: Flow<AppDetailsEvent>,
     onInstallClick: () -> Unit,
     onFavoriteClick: (String) -> Unit,
+    onWishlistClick: () -> Unit,
     onBackClick: () -> Unit,
     onShowcaseAppClick: (AppSummary) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val loadError = stringResource(R.string.load_error)
+    val actionError = stringResource(R.string.action_error)
     val underDevelopment = stringResource(R.string.under_development)
 
     LaunchedEffect(Unit) {
         events.collect { event ->
             when (event) {
-                AppDetailsEvent.Error -> snackbarHostState.showSnackbar(loadError)
+                AppDetailsEvent.Error -> snackbarHostState.showSnackbar(actionError)
             }
         }
     }
@@ -109,8 +109,10 @@ fun AppDetailsScreen(
         ) {
             Column(Modifier.fillMaxSize()) {
                 Toolbar(
+                    isInWishlist = app.isInWishlist,
                     onBackClick = onBackClick,
                     onShareClick = shareApp,
+                    onWishlistClick = onWishlistClick,
                 )
                 Column(
                     Modifier
@@ -187,6 +189,7 @@ private fun AppDetailsScreenPreview() {
             events = emptyFlow(),
             onInstallClick = {},
             onFavoriteClick = {},
+            onWishlistClick = {},
             onBackClick = {},
             onShowcaseAppClick = {},
         )

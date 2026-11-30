@@ -11,7 +11,7 @@ import ru.itmo.storemini.catalogItemDto
 
 class FavoritesRepositoryImplTest {
     private val api = FakeStoreApi()
-    private val favoritesDataSource = FavoritesLocalDataSource()
+    private val favoritesDataSource = favoritesLocalDataSource()
     private val repository = FavoritesRepositoryImpl(api, favoritesDataSource)
 
     @Test

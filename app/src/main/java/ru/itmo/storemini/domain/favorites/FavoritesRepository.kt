@@ -7,5 +7,5 @@ interface FavoritesRepository {
     val favoriteIds: StateFlow<Set<String>>
 
     suspend fun getFavoriteApps(): List<AppSummary>
-    fun toggleFavorite(appId: String)
+    suspend fun toggleFavorite(appId: String)
 }

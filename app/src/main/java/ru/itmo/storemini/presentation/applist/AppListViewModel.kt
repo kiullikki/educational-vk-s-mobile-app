@@ -144,19 +144,25 @@ class AppListViewModel @Inject constructor(
         val ids = apps.map { it.id }
         if (ids.isEmpty()) return
 
-        var sequentialRatings = emptyMap<String, Float>()
-        val sequentialTime = measureTimeMillis {
-            sequentialRatings = appListRepository.loadRatingsSequentially(ids)
-        }
-        coroutineContext.ensureActive()
-        applyRatings(sequentialRatings, ids, favoritesOnly) { it.copy(sequentialMs = sequentialTime) }
+        try {
+            var sequentialRatings = emptyMap<String, Float>()
+            val sequentialTime = measureTimeMillis {
+                sequentialRatings = appListRepository.loadRatingsSequentially(ids)
+            }
+            coroutineContext.ensureActive()
+            applyRatings(sequentialRatings, ids, favoritesOnly) { it.copy(sequentialMs = sequentialTime) }
 
-        var parallelRatings = emptyMap<String, Float>()
-        val parallelTime = measureTimeMillis {
-            parallelRatings = appListRepository.loadRatingsInParallel(ids)
+            var parallelRatings = emptyMap<String, Float>()
+            val parallelTime = measureTimeMillis {
+                parallelRatings = appListRepository.loadRatingsInParallel(ids)
+            }
+            coroutineContext.ensureActive()
+            applyRatings(parallelRatings, ids, favoritesOnly) { it.copy(parallelMs = parallelTime) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            _events.send(AppListEvent.Error)
         }
-        coroutineContext.ensureActive()
-        applyRatings(parallelRatings, ids, favoritesOnly) { it.copy(parallelMs = parallelTime) }
     }
 
     private fun applyRatings(

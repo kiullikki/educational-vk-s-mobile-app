@@ -10,14 +10,16 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.Channel.Factory.BUFFERED
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.supervisorScope
 import ru.itmo.storemini.domain.appdetails.AppDetailsRepository
+import ru.itmo.storemini.domain.catalog.AppSummary
 import ru.itmo.storemini.domain.favorites.FavoritesRepository
 
 @HiltViewModel
@@ -38,7 +40,11 @@ class AppDetailsViewModel @Inject constructor(
     private var loadJob: Job? = null
     private var installJob: Job? = null
 
+    private var showcaseApps: List<AppSummary> = emptyList()
+    private var showcaseError: Boolean = false
+
     init {
+        observeAppDetails()
         loadApp()
         observeFavoriteIds()
     }
@@ -48,9 +54,11 @@ class AppDetailsViewModel @Inject constructor(
         installJob = null
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
-            _state.value = AppDetailsState.Loading
+            _state.update { current ->
+                (current as? AppDetailsState.Content) ?: AppDetailsState.Loading
+            }
             try {
-                coroutineScope {
+                supervisorScope {
                     val appDeferred = async { appDetailsRepository.getAppById(appId) }
                     val showcaseDeferred = async { appDetailsRepository.getShowcaseApps(appId) }
 
@@ -58,25 +66,24 @@ class AppDetailsViewModel @Inject constructor(
                     if (app == null) {
                         showcaseDeferred.cancel()
                         _state.value = AppDetailsState.NotFound
-                        return@coroutineScope
+                        return@supervisorScope
                     }
 
-                    val showcaseApps = try {
+                    val showcase = try {
                         showcaseDeferred.await()
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
                         null
                     }
-                    _state.update {
-                        val favoriteIds = favoritesRepository.favoriteIds.value
-                        AppDetailsState.Content(
-                            app = app.copy(isFavorite = app.id in favoriteIds),
-                            showcaseApps = showcaseApps.orEmpty().map {
-                                it.copy(isFavorite = it.id in favoriteIds)
-                            },
-                            showcaseError = showcaseApps == null,
-                        )
+
+                    val favoriteIds = favoritesRepository.favoriteIds.value
+                    showcaseApps = showcase.orEmpty().map {
+                        it.copy(isFavorite = it.id in favoriteIds)
+                    }
+                    showcaseError = showcase == null
+                    updateContent {
+                        it.copy(showcaseApps = showcaseApps, showcaseError = showcaseError)
                     }
                 }
             } catch (e: CancellationException) {
@@ -128,6 +135,39 @@ class AppDetailsViewModel @Inject constructor(
         }
     }
 
+    fun toggleWishlist() {
+        viewModelScope.launch {
+            try {
+                appDetailsRepository.toggleWishlist(appId)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _events.send(AppDetailsEvent.Error)
+            }
+        }
+    }
+
+    private fun observeAppDetails() {
+        viewModelScope.launch {
+            appDetailsRepository.observeAppDetails(appId)
+                .catch { _state.value = AppDetailsState.Error }
+                .collect { appDetails ->
+                    _state.update { current ->
+                        when {
+                            current is AppDetailsState.NotFound -> current
+                            current is AppDetailsState.Content ->
+                                current.copy(app = appDetails)
+                            else -> AppDetailsState.Content(
+                                app = appDetails,
+                                showcaseApps = showcaseApps,
+                                showcaseError = showcaseError,
+                            )
+                        }
+                    }
+                }
+        }
+    }
+
     private fun observeFavoriteIds() {
         viewModelScope.launch {
             favoritesRepository.favoriteIds.collect(::applyFavoriteIds)
@@ -135,14 +175,10 @@ class AppDetailsViewModel @Inject constructor(
     }
 
     private fun applyFavoriteIds(favoriteIds: Set<String>) {
-        updateContent { content ->
-            content.copy(
-                app = content.app.copy(isFavorite = content.app.id in favoriteIds),
-                showcaseApps = content.showcaseApps.map {
-                    it.copy(isFavorite = it.id in favoriteIds)
-                },
-            )
+        showcaseApps = showcaseApps.map {
+            it.copy(isFavorite = it.id in favoriteIds)
         }
+        updateContent { it.copy(showcaseApps = showcaseApps) }
     }
 
     private fun updateContent(

@@ -61,7 +61,7 @@ fun AppNavigation() {
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
-                        Text(text = stringResource(R.string.load_error))
+                        Text(text = stringResource(R.string.load_app_error))
                         Button(onClick = viewModel::loadApp) {
                             Text(text = stringResource(R.string.retry))
                         }
@@ -81,6 +81,7 @@ fun AppNavigation() {
                         events = viewModel.events,
                         onInstallClick = viewModel::onInstallClick,
                         onFavoriteClick = viewModel::toggleFavorite,
+                        onWishlistClick = viewModel::toggleWishlist,
                         onBackClick = { navController.popBackStack() },
                         onShowcaseAppClick = {
                             navController.navigate(AppDetailsRoute(it.id))

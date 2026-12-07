@@ -50,13 +50,13 @@ class AppDetailsRepositoryImpl @Inject constructor(
             cached?.isInWishlist ?: false
         }
 
-        val favoriteIds = favoritesDataSource.getFavoriteIds()
+        val favoriteIds = favoritesDataSource.favoriteIds.value
         return details.toDomain(id in favoriteIds).copy(isInWishlist = isInWishlist)
     }
 
     override suspend fun getShowcaseApps(excludeAppId: String): List<AppSummary> {
         val catalog = api.getCatalog()
-        val favoriteIds = favoritesDataSource.getFavoriteIds()
+        val favoriteIds = favoritesDataSource.favoriteIds.value
         return catalog
             .filter { it.id != excludeAppId }
             .take(9)

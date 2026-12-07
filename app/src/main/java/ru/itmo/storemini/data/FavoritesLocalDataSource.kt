@@ -29,8 +29,6 @@ class FavoritesLocalDataSource @Inject constructor(
         }
     }
 
-    fun getFavoriteIds(): Set<String> = _favoriteIds.value
-
     suspend fun toggleFavorite(appId: String) {
         toggleMutex.withLock {
             val exists = favoritesDao.exists(appId)

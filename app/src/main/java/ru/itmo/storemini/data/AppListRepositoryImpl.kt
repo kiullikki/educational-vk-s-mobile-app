@@ -14,7 +14,7 @@ class AppListRepositoryImpl @Inject constructor(
 ) : AppListRepository {
     override suspend fun getApps(): List<AppSummary> {
         val catalog = api.getCatalog()
-        val favoriteIds = favoritesDataSource.getFavoriteIds()
+        val favoriteIds = favoritesDataSource.favoriteIds.value
         return catalog.map { it.toDomain(it.id in favoriteIds) }
     }
 

@@ -12,10 +12,10 @@ class FavoritesRepositoryImpl @Inject constructor(
     override val favoriteIds: StateFlow<Set<String>> = dataSource.favoriteIds
 
     override suspend fun getFavoriteApps(): List<AppSummary> {
-        if (dataSource.getFavoriteIds().isEmpty()) return emptyList()
+        if (dataSource.favoriteIds.value.isEmpty()) return emptyList()
 
         val catalog = api.getCatalog()
-        val favoriteIds = dataSource.getFavoriteIds()
+        val favoriteIds = dataSource.favoriteIds.value
         return catalog
             .filter { it.id in favoriteIds }
             .map { it.toDomain(isFavorite = true) }

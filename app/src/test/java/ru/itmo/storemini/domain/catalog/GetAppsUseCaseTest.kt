@@ -1,73 +1,52 @@
 package ru.itmo.storemini.domain.catalog
 
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import org.mockito.kotlin.mock
+import org.mockito.kotlin.never
+import org.mockito.kotlin.verify
+import org.mockito.kotlin.whenever
 import ru.itmo.storemini.appSummary
 import ru.itmo.storemini.domain.applist.AppListRepository
 import ru.itmo.storemini.domain.favorites.FavoritesRepository
 
 class GetAppsUseCaseTest {
+    private val appListRepository = mock<AppListRepository>()
+    private val favoritesRepository = mock<FavoritesRepository>()
+    private val useCase = GetAppsUseCase(appListRepository, favoritesRepository)
 
     @Test
-    fun `all apps mode loads apps from catalog repository test`() = runTest {
-        val appListRepository = FakeAppListRepository(
-            apps = listOf(appSummary("app-1"), appSummary("app-2")),
-        )
-        val favoritesRepository = FakeFavoritesRepository()
-        val useCase = GetAppsUseCase(appListRepository, favoritesRepository)
+    fun `all apps mode returns apps from catalog repository test`() = runTest {
+        whenever(appListRepository.getApps())
+            .thenReturn(listOf(appSummary("app-1"), appSummary("app-2")))
 
         val result = useCase(favoritesOnly = false)
 
         assertEquals(listOf("app-1", "app-2"), result.map { it.id })
-        assertEquals(1, appListRepository.getAppsCalls)
-        assertEquals(0, favoritesRepository.getFavoriteAppsCalls)
     }
 
     @Test
-    fun `favorites mode loads apps only from favorites repository test`() = runTest {
-        val appListRepository = FakeAppListRepository(apps = listOf(appSummary("app-1")))
-        val favoritesRepository = FakeFavoritesRepository(
-            apps = listOf(appSummary("app-2", isFavorite = true)),
-        )
-        val useCase = GetAppsUseCase(appListRepository, favoritesRepository)
+    fun `all apps mode does not load favorites test`() = runTest {
+        useCase(favoritesOnly = false)
+
+        verify(favoritesRepository, never()).getFavoriteApps()
+    }
+
+    @Test
+    fun `favorites mode returns apps from favorites repository test`() = runTest {
+        whenever(favoritesRepository.getFavoriteApps())
+            .thenReturn(listOf(appSummary("app-2", isFavorite = true)))
 
         val result = useCase(favoritesOnly = true)
 
         assertEquals(listOf("app-2"), result.map { it.id })
-        assertEquals(0, appListRepository.getAppsCalls)
-        assertEquals(1, favoritesRepository.getFavoriteAppsCalls)
     }
 
-    private class FakeAppListRepository(
-        private val apps: List<AppSummary>,
-    ) : AppListRepository {
-        var getAppsCalls = 0
-            private set
+    @Test
+    fun `favorites mode does not load catalog test`() = runTest {
+        useCase(favoritesOnly = true)
 
-        override suspend fun getApps(): List<AppSummary> {
-            getAppsCalls++
-            return apps
-        }
-
-        override suspend fun loadRatingsSequentially(ids: List<String>): Map<String, Float> = emptyMap()
-        override suspend fun loadRatingsInParallel(ids: List<String>): Map<String, Float> = emptyMap()
-    }
-
-    private class FakeFavoritesRepository(
-        private val apps: List<AppSummary> = emptyList(),
-    ) : FavoritesRepository {
-        var getFavoriteAppsCalls = 0
-            private set
-        override val favoriteIds: StateFlow<Set<String>> = MutableStateFlow(emptySet())
-
-        override suspend fun getFavoriteApps(): List<AppSummary> {
-            getFavoriteAppsCalls++
-            return apps
-        }
-
-        override suspend fun toggleFavorite(appId: String) = Unit
+        verify(appListRepository, never()).getApps()
     }
 }

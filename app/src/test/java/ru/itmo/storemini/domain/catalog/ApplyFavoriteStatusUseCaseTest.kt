@@ -8,7 +8,20 @@ class ApplyFavoriteStatusUseCaseTest {
     private val useCase = ApplyFavoriteStatusUseCase()
 
     @Test
-    fun `marks apps by favorite ids and keeps catalog order test`() {
+    fun `marks apps by favorite ids test`() {
+        val apps = listOf(appSummary("app-1"), appSummary("app-2"), appSummary("app-3"))
+
+        val result = useCase(
+            apps = apps,
+            favoriteIds = setOf("app-3", "app-1"),
+            favoritesOnly = false,
+        )
+
+        assertEquals(listOf(true, false, true), result.map { it.isFavorite })
+    }
+
+    @Test
+    fun `keeps catalog order test`() {
         val apps = listOf(appSummary("app-1"), appSummary("app-2"), appSummary("app-3"))
 
         val result = useCase(
@@ -18,7 +31,6 @@ class ApplyFavoriteStatusUseCaseTest {
         )
 
         assertEquals(listOf("app-1", "app-2", "app-3"), result.map { it.id })
-        assertEquals(listOf(true, false, true), result.map { it.isFavorite })
     }
 
     @Test

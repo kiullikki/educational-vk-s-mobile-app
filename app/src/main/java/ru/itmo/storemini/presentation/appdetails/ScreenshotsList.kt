@@ -1,5 +1,6 @@
 package ru.itmo.storemini.presentation.appdetails
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -24,7 +25,11 @@ import ru.itmo.storemini.presentation.RemoteImage
 private const val FALLBACK_SCREENSHOTS_COUNT = 3
 
 @Composable
-fun ScreenshotsList(app: AppDetails, modifier: Modifier = Modifier) {
+fun ScreenshotsList(
+    app: AppDetails,
+    onScreenshotClick: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val screenshots = app.screenshotUrls
 
     Column(modifier) {
@@ -52,7 +57,8 @@ fun ScreenshotsList(app: AppDetails, modifier: Modifier = Modifier) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(160.dp)
-                        .clip(RoundedCornerShape(8.dp)),
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable { onScreenshotClick(page) },
                 )
             }
         }

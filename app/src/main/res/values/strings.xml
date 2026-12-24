@@ -34,4 +34,9 @@
     <string name="add_to_wishlist">Добавить в список желаемого</string>
     <string name="remove_from_wishlist">Убрать из списка желаемого</string>
     <string name="rating_value">★ %1$.1f</string>
+    <string name="screenshot_counter">%1$d из %2$d</string>
+    <string name="previous_screenshot">Предыдущий снимок</string>
+    <string name="next_screenshot">Следующий снимок</string>
+    <string name="close">Закрыть</string>
+    <string name="screenshot_load_error">Не удалось загрузить скриншот</string>
 </resources>

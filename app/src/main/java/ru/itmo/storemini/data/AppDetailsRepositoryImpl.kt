@@ -37,6 +37,11 @@ class AppDetailsRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun getCachedAppById(id: String): AppDetails? {
+        val entity = appDetailsDao.getAppDetails(id).first() ?: return null
+        return entity.toDomain(isFavorite = id in favoritesDataSource.favoriteIds.value)
+    }
+
     override suspend fun getAppById(id: String): AppDetails? {
         val details = try {
             api.getAppDetails(id)

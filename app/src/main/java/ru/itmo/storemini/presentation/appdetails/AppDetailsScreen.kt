@@ -51,6 +51,7 @@ fun AppDetailsScreen(
     onWishlistClick: () -> Unit,
     onBackClick: () -> Unit,
     onShowcaseAppClick: (AppSummary) -> Unit,
+    onScreenshotClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -134,7 +135,7 @@ fun AppDetailsScreen(
                             .padding(horizontal = 16.dp),
                     )
                     Spacer(Modifier.height(12.dp))
-                    ScreenshotsList(app)
+                    ScreenshotsList(app = app, onScreenshotClick = onScreenshotClick)
                     Spacer(Modifier.height(12.dp))
                     AppDescription(
                         description = app.description,
@@ -192,6 +193,7 @@ private fun AppDetailsScreenPreview() {
             onWishlistClick = {},
             onBackClick = {},
             onShowcaseAppClick = {},
+            onScreenshotClick = {},
         )
     }
 }

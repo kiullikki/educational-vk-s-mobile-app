@@ -25,12 +25,18 @@ import ru.itmo.storemini.presentation.appdetails.AppDetailsState
 import ru.itmo.storemini.presentation.appdetails.AppDetailsViewModel
 import ru.itmo.storemini.presentation.applist.AppListScreen
 import ru.itmo.storemini.presentation.applist.AppListViewModel
+import ru.itmo.storemini.presentation.screenshotviewer.ScreenshotViewerScreen
+import ru.itmo.storemini.presentation.screenshotviewer.ScreenshotViewerState
+import ru.itmo.storemini.presentation.screenshotviewer.ScreenshotViewerViewModel
 
 @Serializable
 object AppListRoute
 
 @Serializable
 data class AppDetailsRoute(val appId: String)
+
+@Serializable
+data class ScreenshotViewerRoute(val appId: String, val index: Int)
 
 @Composable
 fun AppNavigation() {
@@ -86,9 +92,54 @@ fun AppNavigation() {
                         onShowcaseAppClick = {
                             navController.navigate(AppDetailsRoute(it.id))
                         },
+                        onScreenshotClick = { index ->
+                            navController.navigate(
+                                ScreenshotViewerRoute(
+                                    appId = currentState.app.id,
+                                    index = index,
+                                )
+                            )
+                        },
+                    )
+                }
+            }
+        }
+
+        composable<ScreenshotViewerRoute> {
+            val viewModel: ScreenshotViewerViewModel = hiltViewModel()
+            val state by viewModel.state.collectAsStateWithLifecycle()
+
+            when (val currentState = state) {
+                ScreenshotViewerState.Loading -> {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
+                    }
+                }
+
+                ScreenshotViewerState.Error -> {
+                    Column(
+                        modifier = Modifier.fillMaxSize(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        Text(text = stringResource(R.string.screenshot_load_error))
+                        Button(onClick = { navController.popBackStack() }) {
+                            Text(text = stringResource(R.string.close))
+                        }
+                    }
+                }
+
+                is ScreenshotViewerState.Content -> {
+                    ScreenshotViewerScreen(
+                        urls = currentState.urls,
+                        index = currentState.index,
+                        onPreviousClick = viewModel::onPrevious,
+                        onNextClick = viewModel::onNext,
+                        onCloseClick = { navController.popBackStack() },
                     )
                 }
             }
         }
     }
 }
+
